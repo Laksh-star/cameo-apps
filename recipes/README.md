@@ -8,4 +8,4 @@ Each folder holds:
 - `prompt.md`: the prompt to build it
 - `app/`: the minimal build from the demo (optional)
 
-The first recipe, **#01 Wedding command centre**, arrives on 29 Dec 2026.
+The first three recipes (wedding command centre, Sankranti homecoming planner and 21-day resolution app) arrive on 1 Jan 2027.

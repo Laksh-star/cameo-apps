@@ -22,10 +22,12 @@ Ideas are free. Recipes are here. A Cameo that draws real interest may graduate 
 
 | # | Cameo | Moment | Lifespan | Status |
 | --- | --- | --- | --- | --- |
-| 01 | Wedding command centre | Wedding season | ~90 days | Coming 29 Dec 2026 |
-| 14 | Exam crash-prep | Board exams | ~6 weeks | Planned |
-| 19 | Appraisal rehearsal | Appraisal season | ~2 weeks | Planned |
-| 26 | House-move box tracker | Moving season | ~1 month | Planned |
+| 01 | Wedding command centre | Wedding season | ~90 days | Arriving 1 Jan 2027 |
+| 02 | Sankranti homecoming planner | Sankranti | ~1 week | Arriving 1 Jan 2027 |
+| 03 | 21-day resolution app | New Year | 21 days | Arriving 1 Jan 2027 |
+| 04 | Exam crash-prep | Board exams | ~6 weeks | Planned |
+| 05 | Appraisal rehearsal | Appraisal season | ~2 weeks | Planned |
+| 06 | House-move box tracker | Moving season | ~1 month | Planned |
 
 Each recipe lives in [`recipes/`](recipes/) and follows the [template](_template/README.md).
 
