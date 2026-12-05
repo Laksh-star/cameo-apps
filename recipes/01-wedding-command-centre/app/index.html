@@ -419,7 +419,7 @@ function tabs(){document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribut
 function render(){i18n();hero();stats();guests();day();vendors();seating();setup();tabs()}
 
 function commit(){dirty=true;render();lsSet(LS,JSON.stringify(S));if(mode==="cloud"){setStatus("saving");clearTimeout(timer);timer=setTimeout(flush,700)}else if(mode==="local")setStatus("local")}
-async function flush(){if(!ref)return;if(writing){again=true;return}writing=true;try{await ref.set({state:clone(S),savedAt:Date.now()});setStatus("saved")}catch(e){setStatus("fail")}writing=false;if(again){again=false;flush()}}
+async function flush(){if(!ref)return;if(writing){again=true;return}writing=true;try{await ref.set({state:clone(S),savedAt:Date.now()});setStatus("saved")}catch(e){if(e&&e.code==="invalid_argument"){ref=null;mode="local";setStatus("local")}else setStatus("fail")}writing=false;if(again){again=false;flush()}}
 
 /* modal */
 let mOk=null,mDel=null;
