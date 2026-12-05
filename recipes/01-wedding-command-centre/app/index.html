@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding Command Centre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Baloo+Tammudu+2:wght@600;700&family=Noto+Sans:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, warm but working: a planner the family actually uses for 90 days
+   IDEA a Telugu wedding patrika: kumkum-red band, turmeric accents, mango-leaf toranam over the door
+   PICTURE the working planner itself, under a toranam strip; the muhurtham row glows turmeric
+   COLOUR white ground, kumkum red #a50f2d dominant, turmeric #f2b705 accent, leaf green only in the toranam
+   TYPE Baloo 2 / Baloo Tammudu 2 display + Noto Sans (Latin, Telugu, Devanagari) text
+   LAYOUT red band with names left, countdown right; stat row; tabs; one panel at a time. Phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170d10);--ink:light-dark(#23161a,#f6ece8);--mut:light-dark(#6e5a60,#b9a6ab);--line:light-dark(#ecdfd8,#3b2a2f);--card:light-dark(#ffffff,#21151a);--red:light-dark(#a50f2d,#ff7186);--band:light-dark(#a50f2d,#5c0718);--tur:#f2b705;--turs:light-dark(#fff3c4,#3b2e06);--ok:light-dark(#2f7d32,#86d189);--oks:light-dark(#e6f4e6,#13301a);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans","Noto Sans Telugu","Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Baloo 2","Baloo Tammudu 2","Noto Sans Telugu","Noto Sans Devanagari",system-ui,sans-serif;line-height:1.1;letter-spacing:-.01em;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:max(4vw,16px)}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.toran{display:block;width:100%;height:58px;background:var(--band)}
+.hero{background:var(--band);color:#fff;padding-block:6px 30px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:end}
+.kicker{font-size:15px;color:#ffe08a;font-weight:600;margin:0 0 4px}
+.names{font-size:clamp(34px,6vw,56px);font-weight:700;text-wrap:balance}
+.meta{margin:10px 0 0;font-size:16px;color:#ffeef0;display:flex;flex-wrap:wrap;gap:4px 18px}
+.meta b{color:#ffe08a;font-weight:600}
+.side-r{display:grid;justify-items:end;gap:12px}
+.count{text-align:right}
+.count .n{font-family:"Baloo 2",sans-serif;font-size:clamp(44px,7vw,72px);line-height:.9;color:var(--tur);font-weight:700}
+.count .l{font-size:15px;color:#ffeef0}
+.langs{display:flex;border:1px solid #ffffff66;border-radius:999px;overflow:hidden}
+.langs button{background:none;border:0;color:#fff;padding:8px 14px;min-height:40px;cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--tur);color:#2a1a00;font-weight:600}
+.status{font-size:13px;color:#ffeef0;display:flex;align-items:center;gap:6px}
+.status i{width:8px;height:8px;border-radius:50%;background:#ffe08a;display:inline-block}
+.status.ok i{background:#8fe39a}.status.fail i{background:#ff9b9b}
+@media(max-width:640px){.hero .wrap{grid-template-columns:1fr}.side-r{justify-items:start}.count{text-align:left}}
+</style>
+<svg class="toran" viewBox="0 0 1200 58" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+  <defs>
+    <g id="leaf"><path d="M0 0 C 11 12 11 30 0 46 C -11 30 -11 12 0 0Z" fill="#3f8a2e"/><path d="M0 0 C 5 14 5 30 0 46 C 0 30 0 14 0 0Z" fill="#2c6b1f"/><path d="M0 4 L0 42" stroke="#9fd27f" stroke-width="1"/></g>
+    <g id="bloom"><circle r="7" fill="#f28c00"/><circle r="4.2" fill="#ffb30f"/><circle r="1.6" fill="#c94f00"/></g>
+    <pattern id="tp" width="60" height="58" patternUnits="userSpaceOnUse"><use href="#leaf" x="15" y="8"/><use href="#bloom" x="45" y="12"/><use href="#bloom" x="45" y="27"/></pattern>
+  </defs>
+  <rect width="1200" height="8" fill="#f2b705"/>
+  <rect y="6" width="1200" height="52" fill="url(#tp)"/>
+</svg>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <p class="kicker" data-i="appTitle">Wedding Command Centre</p>
+      <h1 class="names" id="h-names">Ananya &amp; Karthik</h1>
+      <p class="meta"><span id="h-date"></span><span id="h-time"></span><span id="h-venue"></span></p>
+    </div>
+    <div class="side-r">
+      <div class="count"><div class="n" id="h-days">—</div><div class="l" id="h-dayl"></div></div>
+      <div class="langs" role="group" aria-label="Language"><button data-lang="en" aria-pressed="true">English</button><button data-lang="te" aria-pressed="false">తెలుగు</button><button data-lang="hi" aria-pressed="false">हिन्दी</button></div>
+      <div class="status" id="status"><i></i><span data-i="loading">Loading…</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.note{background:var(--turs);border-bottom:1px solid var(--line)}
+.note .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-block:12px}
+.note p{margin:0;flex:1 1 320px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;padding-block:22px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.tile .lb{font-size:14px;color:var(--mut);margin:0}
+.tile .v{font-family:"Baloo 2",sans-serif;font-size:34px;font-weight:700;line-height:1.1;white-space:nowrap}
+.tile .v small{font-size:17px;color:var(--mut);font-weight:600}
+.tile .s{font-size:14px;color:var(--mut);margin:2px 0 8px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar b{display:block;height:100%;background:var(--red);border-radius:99px}
+.bar.ok b{background:var(--ok)}
+</style>
+<div class="note" id="sample" hidden>
+  <div class="wrap"><p data-i="sampleNote">This is a sample wedding with made-up names. Edit anything, or start fresh with your own.</p><button class="btn" data-act="fresh" data-i="startFresh">Start fresh</button></div>
+</div>
+<section class="wrap stats" aria-label="Summary">
+  <div class="tile"><p class="lb" data-i="stGuests">Confirmed guests</p><div class="v" id="st-g">0</div><p class="s" id="st-gs"></p><div class="bar"><b id="st-gb" style="width:0"></b></div></div>
+  <div class="tile"><p class="lb" data-i="stRun">Muhurtham-day run sheet</p><div class="v" id="st-r">0</div><p class="s" id="st-rs"></p><div class="bar ok"><b id="st-rb" style="width:0"></b></div></div>
+  <div class="tile"><p class="lb" data-i="stPay">Paid to vendors</p><div class="v" id="st-p">₹0</div><p class="s" id="st-ps"></p><div class="bar ok"><b id="st-pb" style="width:0"></b></div></div>
+  <div class="tile"><p class="lb" data-i="stSeat">Seated</p><div class="v" id="st-s">0</div><p class="s" id="st-ss"></p><div class="bar"><b id="st-sb" style="width:0"></b></div></div>
+</section>
+
+<style>
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:2px solid var(--line);scrollbar-width:none}
+.tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:12px 14px;min-height:48px;cursor:pointer;color:var(--mut);font-weight:600}
+.tabs button[aria-selected=true]{color:var(--red);border-bottom-color:var(--red)}
+.panel{padding-block:22px 40px}
+.panel h2{font-size:28px;margin-bottom:12px}
+.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end;padding:14px;border:1px solid var(--line);border-radius:14px;margin-bottom:16px;background:var(--card)}
+.add .wide{grid-column:span 2}
+@media(max-width:520px){.add .wide{grid-column:auto}}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+input,select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--tur);outline-offset:2px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:600;cursor:pointer}
+.btn.alt{background:none;color:var(--red);border:1px solid var(--red)}
+.btn.danger{background:var(--bad)}
+.ghost{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:none;cursor:pointer;color:var(--ink)}
+.ghost:hover,.btn.alt:hover{background:var(--turs)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
+.filters label{flex:1 1 160px}
+.cnt{font-size:14px;color:var(--mut);margin:0 0 8px}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:14px;color:var(--mut);text-align:center}
+.sub{font-size:13px;color:var(--mut)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.pill{border:0;border-radius:999px;padding:5px 12px;min-height:34px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.r-yes{background:var(--oks);color:var(--ok)}.r-pending{background:var(--turs);color:light-dark(#7a5a00,#ffd75e)}.r-no{background:var(--line);color:var(--mut);text-decoration:line-through}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.tag.bride{border-color:var(--red);color:var(--red)}
+@media(max-width:640px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:4px 0}.stack td::before{content:attr(data-l);font-size:13px;color:var(--mut)}.stack td.num{text-align:right}}
+</style>
+<nav class="wrap" aria-label="Sections"><div class="tabs" role="tablist">
+  <button role="tab" data-tab="guests" data-i="tGuests">Guests</button>
+  <button role="tab" data-tab="day" data-i="tDay">Muhurtham day</button>
+  <button role="tab" data-tab="vendors" data-i="tVendors">Vendors &amp; payments</button>
+  <button role="tab" data-tab="seating" data-i="tSeating">Seating</button>
+  <button role="tab" data-tab="setup" data-i="tSetup">Settings</button>
+</div></nav>
+
+<main class="wrap">
+<section class="panel" id="p-guests">
+  <form class="add" id="f-guest" autocomplete="off">
+    <label class="f wide"><span data-i="name">Name</span><input id="g-name" name="name" required></label>
+    <label class="f"><span data-i="side">Side</span><select id="g-side" name="side"></select></label>
+    <label class="f"><span data-i="rsvp">RSVP</span><select id="g-rsvp" name="rsvp"></select></label>
+    <label class="f"><span data-i="people">People</span><input id="g-count" name="count" type="number" min="1" value="1" inputmode="numeric"></label>
+    <label class="f"><span data-i="phone">Phone</span><input id="g-phone" name="phone" inputmode="tel"></label>
+    <button class="btn" data-i="addGuest">Add guest</button>
+  </form>
+  <div class="filters">
+    <label class="f"><span data-i="search">Search</span><input id="q" type="search"></label>
+    <label class="f"><span data-i="side">Side</span><select id="fside"></select></label>
+    <label class="f"><span data-i="rsvp">RSVP</span><select id="frsvp"></select></label>
+  </div>
+  <p class="cnt" id="g-cnt"></p>
+  <div class="scroll"><table class="stack"><thead><tr><th data-i="name">Name</th><th data-i="side">Side</th><th data-i="rsvp">RSVP</th><th class="num" data-i="people">People</th><th data-i="table">Table</th><th></th></tr></thead><tbody id="tb-g"></tbody></table></div>
+</section>
+
+<style>
+.day{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ev{display:grid;grid-template-columns:7.2em minmax(0,1fr) auto auto;gap:6px 14px;align-items:center;padding:12px 8px;border-bottom:1px solid var(--line)}
+.ev .tm{font-family:"Baloo 2",sans-serif;font-size:24px;font-weight:700;white-space:nowrap;color:var(--red)}
+.ev .tt{font-weight:600}
+.ev.muh{background:var(--turs);border-radius:12px;border-bottom-color:transparent}
+.ev.muh .tm{color:light-dark(#8a5a00,#ffd75e)}
+.ev.next{box-shadow:inset 4px 0 0 var(--red)}
+.ev.done .tt,.ev.done .tm{color:var(--mut);text-decoration:line-through}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;min-height:44px}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--ok)}
+@media(max-width:560px){.ev{grid-template-columns:5.6em minmax(0,1fr);}.ev .tm{font-size:20px}.ev .chk{grid-column:2}.ev .ghost{grid-column:2;justify-self:start}}
+</style>
+<section class="panel" id="p-day" hidden>
+  <form class="add" id="f-ev" autocomplete="off">
+    <label class="f"><span data-i="time">Time</span><input id="e-time" name="time" type="time" required></label>
+    <label class="f wide"><span data-i="event">Event</span><input id="e-title" name="title" required></label>
+    <label class="f"><span data-i="owner">Who's on it</span><input id="e-owner" name="owner"></label>
+    <button class="btn" data-i="addEvent">Add to run sheet</button>
+  </form>
+  <ol class="day" id="l-day"></ol>
+</section>
+
+<style>
+.vtot{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.vtot div{padding:10px 14px;border-radius:12px;background:var(--turs)}
+.vtot b{display:block;font-family:"Baloo 2",sans-serif;font-size:26px;white-space:nowrap}
+.vtot span{font-size:14px;color:var(--mut)}
+.vrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) auto;gap:8px 18px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line)}
+.vrow .amt{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut);margin-top:6px;flex-wrap:wrap}
+.vrow .amt b{color:var(--ink);white-space:nowrap}
+.vrow .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.due-late{color:var(--bad);font-weight:600}
+.settled{color:var(--ok);font-weight:600}
+@media(max-width:640px){.vrow{grid-template-columns:1fr}.vrow .acts{justify-content:flex-start}}
+</style>
+<section class="panel" id="p-vendors" hidden>
+  <div class="vtot" id="v-tot"></div>
+  <form class="add" id="f-v" autocomplete="off">
+    <label class="f"><span data-i="vendor">Vendor</span><input id="v-name" name="name" required></label>
+    <label class="f"><span data-i="whatFor">What for</span><input id="v-cat" name="cat"></label>
+    <label class="f"><span data-i="agreed">Agreed</span><input id="v-agreed" name="agreed" type="number" min="0" inputmode="numeric" required></label>
+    <label class="f"><span data-i="paidSoFar">Paid so far</span><input id="v-paid" name="paid" type="number" min="0" inputmode="numeric" value="0"></label>
+    <label class="f"><span data-i="dueBy">Balance due by</span><input id="v-due" name="due" type="date"></label>
+    <button class="btn" data-i="addVendor">Add vendor</button>
+  </form>
+  <div id="l-v"></div>
+</section>
+
+<style>
+.un{padding:14px;border-radius:14px;background:var(--turs);margin-bottom:16px}
+.un h3{font-size:20px;margin-bottom:8px}
+.un ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.un li{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,220px);gap:10px;align-items:center}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.tcard{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card);display:grid;gap:8px;align-content:start}
+.tcard .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tcard h3{font-size:22px}
+.tcard .fill{font-size:14px;color:var(--mut);white-space:nowrap}
+.tcard .fill.over{color:var(--bad);font-weight:600}
+.tcard ul{margin:0;padding-left:18px;font-size:15px}
+@media(max-width:520px){.un li{grid-template-columns:1fr}}
+</style>
+<section class="panel" id="p-seating" hidden>
+  <form class="add" id="f-t" autocomplete="off">
+    <label class="f wide"><span data-i="tableName">Table name</span><input id="t-name" name="name" required></label>
+    <label class="f"><span data-i="seats">Seats</span><input id="t-cap" name="cap" type="number" min="1" value="10" inputmode="numeric"></label>
+    <button class="btn" data-i="addTable">Add table</button>
+  </form>
+  <div class="un" id="un"></div>
+  <div class="tgrid" id="tgrid"></div>
+</section>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.box{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card);display:grid;gap:12px;align-content:start}
+.box h3{font-size:22px}
+.box p{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.exit{border-color:var(--red)}
+.exit ol{margin:0;padding-left:20px;display:grid;gap:4px}
+</style>
+<section class="panel" id="p-setup" hidden>
+  <div class="cols">
+    <form class="box" id="f-set" autocomplete="off">
+      <h3 data-i="details">Wedding details</h3>
+      <label class="f"><span data-i="brideName">Bride</span><input id="s-bride" name="bride"></label>
+      <label class="f"><span data-i="groomName">Groom</span><input id="s-groom" name="groom"></label>
+      <label class="f"><span data-i="date">Date</span><input id="s-date" name="date" type="date"></label>
+      <label class="f"><span data-i="muhurtham">Muhurtham time</span><input id="s-time" name="time" type="time"></label>
+      <label class="f"><span data-i="venue">Venue</span><input id="s-venue" name="venue"></label>
+      <label class="f"><span data-i="currency">Currency symbol</span><input id="s-cur" name="cur" maxlength="4"></label>
+      <button class="btn" data-i="save">Save</button>
+    </form>
+    <div class="box">
+      <h3 data-i="yourData">Your data</h3>
+      <p class="sub" id="where"></p>
+      <div class="row" id="dl-row" hidden><button class="btn alt" data-act="dl-json" data-i="dlJson">Download backup (.json)</button><button class="btn alt" data-act="dl-csv" data-i="dlCsv">Download guest list (.csv)</button></div>
+      <div class="row"><button class="btn alt" data-act="copy" data-i="copyBackup">Copy backup</button><label class="btn alt" for="imp" style="display:inline-flex;align-items:center" data-i="restore">Restore from backup</label><input id="imp" type="file" accept=".json,application/json" hidden></div>
+      <div class="row"><button class="ghost" data-act="sample" data-i="loadSample">Load the sample wedding</button><button class="ghost" data-act="fresh" data-i="startFresh">Start fresh</button></div>
+    </div>
+    <div class="box exit">
+      <h3 data-i="exitTitle">When the wedding's over</h3>
+      <p data-i="exitText">This app is meant to retire. Keep what matters, then delete the rest.</p>
+      <ol><li data-i="exit1">Download the backup and the guest list.</li><li data-i="exit2">Save them with your wedding photos.</li><li data-i="exit3">Delete all data here.</li></ol>
+      <div class="row"><button class="btn danger" data-act="wipe" data-i="deleteAll">Delete all my data</button></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:10}
+.modal[hidden]{display:none}
+.sheet{background:var(--bg);color:var(--ink);border-radius:18px;padding:20px;width:min(520px,100%);max-height:90vh;overflow:auto;display:grid;gap:12px}
+.sheet h3{font-size:24px}
+.sheet .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.sheet textarea{width:100%;min-height:200px;font:13px/1.4 ui-monospace,monospace;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.mf{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.mf .r{display:flex;gap:10px;margin-left:auto}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;z-index:11;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+footer{border-top:1px solid var(--line);margin-top:10px}
+footer .wrap{padding-block:18px 30px;font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+footer a{color:var(--red)}
+</style>
+<div class="modal" id="modal" hidden><form class="sheet" id="mform" autocomplete="off"><h3 id="m-title"></h3><div id="m-body"></div><div class="mf"><button type="button" class="ghost" id="m-del" hidden data-i="delete">Delete</button><div class="r"><button type="button" class="ghost" id="m-cancel" data-i="cancel">Cancel</button><button class="btn" id="m-ok">Save</button></div></div></form></div>
+<div class="toast" id="toast" role="status"></div>
+<footer><div class="wrap"><span>Cameo App · <span data-i="footer">built for one moment, then retired.</span></span><a href="https://github.com/Laksh-star/cameo-apps">github.com/Laksh-star/cameo-apps</a></div></footer>
+
+<script>
+{
+const SAMPLE={v:1,sample:true,lang:"en",wedding:{bride:"Ananya",groom:"Karthik",date:"2027-02-12",time:"10:42",venue:"Sri Lakshmi Gardens, Gachibowli, Hyderabad",cur:"₹"},
+tables:[{id:"t1",name:"Family 1",cap:10},{id:"t2",name:"Family 2",cap:10},{id:"t3",name:"Family 3",cap:12},{id:"t4",name:"Friends",cap:10},{id:"t5",name:"Friends 2",cap:8},{id:"t6",name:"Elders",cap:6}],
+guests:[
+{id:"g1",name:"Ramesh & Padma Rao",side:"bride",rsvp:"yes",count:4,phone:"",table:"t1"},
+{id:"g2",name:"Suresh Mama",side:"bride",rsvp:"yes",count:3,phone:"",table:"t1"},
+{id:"g3",name:"Lalitha Pinni",side:"bride",rsvp:"yes",count:2,phone:"",table:"t2"},
+{id:"g4",name:"Kavya & college friends",side:"bride",rsvp:"yes",count:5,phone:"",table:"t4"},
+{id:"g5",name:"Dr. Venkat Reddy",side:"bride",rsvp:"pending",count:2,phone:"",table:""},
+{id:"g6",name:"Meera Iyer",side:"bride",rsvp:"yes",count:1,phone:"",table:"t4"},
+{id:"g7",name:"Anil Kumar",side:"bride",rsvp:"no",count:2,phone:"",table:""},
+{id:"g8",name:"Sravani",side:"bride",rsvp:"yes",count:1,phone:"",table:""},
+{id:"g9",name:"Prakash Babai",side:"bride",rsvp:"pending",count:4,phone:"",table:""},
+{id:"g10",name:"Krishna Murthy family",side:"groom",rsvp:"yes",count:5,phone:"",table:"t3"},
+{id:"g11",name:"Rajesh & Neha Sharma",side:"groom",rsvp:"yes",count:2,phone:"",table:"t5"},
+{id:"g12",name:"Sanjay Gupta",side:"groom",rsvp:"pending",count:3,phone:"",table:""},
+{id:"g13",name:"Bhavani Atthayya",side:"groom",rsvp:"yes",count:2,phone:"",table:"t3"},
+{id:"g14",name:"Office team",side:"groom",rsvp:"yes",count:8,phone:"",table:""},
+{id:"g15",name:"Rahul Verma",side:"groom",rsvp:"yes",count:1,phone:"",table:"t5"},
+{id:"g16",name:"Deepika & Arjun",side:"groom",rsvp:"pending",count:2,phone:"",table:""},
+{id:"g17",name:"Gopal Thatha & Nanamma",side:"groom",rsvp:"yes",count:2,phone:"",table:"t6"},
+{id:"g18",name:"Neighbours, Block C",side:"both",rsvp:"pending",count:6,phone:"",table:""},
+{id:"g19",name:"Subbalakshmi Ammamma",side:"both",rsvp:"yes",count:1,phone:"",table:"t6"}],
+events:[
+{id:"e1",time:"06:00",title:"Mangala snanam",owner:"Padma",done:false},
+{id:"e2",time:"08:30",title:"Edurukolu: welcoming the groom's family",owner:"Suresh Mama",done:false},
+{id:"e3",time:"09:15",title:"Kashi yatra",owner:"Krishna Murthy",done:false},
+{id:"e4",time:"09:45",title:"Ganapathi puja & kanyadanam",owner:"Purohit garu",done:false},
+{id:"e5",time:"10:42",title:"Muhurtham: jeelakarra-bellam",owner:"Purohit garu",done:false},
+{id:"e6",time:"11:00",title:"Mangalya dharana",owner:"Purohit garu",done:false},
+{id:"e7",time:"11:30",title:"Talambralu",owner:"Kavya",done:false},
+{id:"e8",time:"12:15",title:"Saptapadi & Arundhati darshanam",owner:"Purohit garu",done:false},
+{id:"e9",time:"12:45",title:"Lunch (vindu bhojanam)",owner:"Annapurna Caterers",done:false},
+{id:"e10",time:"16:00",title:"Settle vendor balances",owner:"Ramesh",done:false},
+{id:"e11",time:"19:00",title:"Reception",owner:"Rajesh",done:false}],
+vendors:[
+{id:"v1",name:"Sri Lakshmi Gardens",cat:"Venue",agreed:350000,paid:150000,due:"2027-02-05"},
+{id:"v2",name:"Annapurna Caterers",cat:"Food, 600 plates",agreed:540000,paid:200000,due:"2027-02-12"},
+{id:"v3",name:"Kalyan Photography",cat:"Photo & video",agreed:180000,paid:60000,due:"2027-02-20"},
+{id:"v4",name:"Mallepoola Decor",cat:"Flowers & mandapam",agreed:120000,paid:40000,due:"2027-02-10"},
+{id:"v5",name:"Nadaswaram troupe",cat:"Music",agreed:45000,paid:45000,due:""},
+{id:"v6",name:"Mehendi artist",cat:"Mehendi",agreed:18000,paid:5000,due:"2027-02-11"},
+{id:"v7",name:"Bridal makeup",cat:"Makeup",agreed:35000,paid:10000,due:"2027-02-12"},
+{id:"v8",name:"Purohit garu",cat:"Dakshina",agreed:25000,paid:0,due:"2027-02-12"}]};
+
+const T={
+en:{appTitle:"Wedding Command Centre",loading:"Loading…",saved:"Saved to your account",saving:"Saving…",local:"Saved on this device only",fail:"Couldn't save. Download a backup.",sampleNote:"This is a sample wedding with made-up names. Edit anything, or start fresh with your own.",startFresh:"Start fresh",stGuests:"Confirmed guests",stRun:"Muhurtham-day run sheet",stPay:"Paid to vendors",stSeat:"Seated",invited:"{n} invited",pendingN:"{n} yet to reply",ofDone:"{a} of {b} done",nextUp:"Next: {e}",allDone:"All done",balance:"{m} balance due",seatedOf:"of {n} coming",unseatedN:"{n} still need a table",daysTo:"days to go",dayToday:"Today's the day",daysAgo:"days since the wedding",setDate:"Set the date in Settings",tGuests:"Guests",tDay:"Muhurtham day",tVendors:"Vendors & payments",tSeating:"Seating",tSetup:"Settings",name:"Name",side:"Side",rsvp:"RSVP",people:"People",phone:"Phone",table:"Table",noTable:"No table",bride:"Bride's side",groom:"Groom's side",both:"Both",all:"All",yes:"Coming",pending:"Yet to reply",no:"Not coming",addGuest:"Add guest",search:"Search",showing:"{n} shown · {p} people",edit:"Edit",save:"Save",cancel:"Cancel",delete:"Delete",editGuest:"Edit guest",noGuests:"No guests yet. Add the first one above.",noMatch:"No guests match these filters.",time:"Time",event:"Event",owner:"Who's on it",addEvent:"Add to run sheet",done:"Done",editEvent:"Edit event",noEvents:"Nothing on the run sheet yet. Add the first event above.",vendor:"Vendor",whatFor:"What for",agreed:"Agreed",paidSoFar:"Paid so far",dueBy:"Balance due by",addVendor:"Add vendor",editVendor:"Edit vendor",markPaid:"Mark fully paid",settled:"Settled",paidOf:"{p} paid of {a}",dueOn:"Due {d}",overdue:"Overdue since {d}",totAgreed:"Agreed",totPaid:"Paid",totBal:"Balance",noVendors:"No vendors yet. Add the first one above.",tableName:"Table name",seats:"Seats",addTable:"Add table",editTable:"Edit table",unTitle:"Coming, but no table yet",allSeated:"Everyone who's coming has a table.",seatAt:"Seat at…",fillOf:"{a} / {b} seats",overBy:"{n} over",noTables:"No tables yet. Add one above.",nobody:"Nobody here yet",details:"Wedding details",brideName:"Bride",groomName:"Groom",date:"Date",muhurtham:"Muhurtham time",venue:"Venue",currency:"Currency symbol",yourData:"Your data",whereCloud:"Saved privately to your Claude account. Only you can see it, on any device where you open this page.",whereLocal:"Saved in this browser only. Download a backup now and then so you don't lose it.",dlJson:"Download backup (.json)",dlCsv:"Download guest list (.csv)",copyBackup:"Copy backup",restore:"Restore from backup",loadSample:"Load the sample wedding",exitTitle:"When the wedding's over",exitText:"This app is meant to retire. Keep what matters, then delete the rest.",exit1:"Download the backup and the guest list.",exit2:"Save them with your wedding photos.",exit3:"Delete all data here.",deleteAll:"Delete all my data",confirmWipe:"Delete everything? Your guests, run sheet, vendors and seating will be gone for good.",yesDelete:"Yes, delete everything",confirmFresh:"Start fresh? Everything here is replaced with an empty planner.",confirmSample:"Load the sample wedding? It replaces what's here now.",yesReplace:"Yes, replace",wiped:"All data deleted",copied:"Backup copied",copyHere:"Copy this backup and keep it somewhere safe.",restored:"Backup restored",badFile:"That file isn't a backup from this app.",detailsSaved:"Details saved",footer:"built for one moment, then retired.",couplePh:"Your names",guestsN:"{n} guests"},
+te:{appTitle:"పెళ్లి కమాండ్ సెంటర్",loading:"లోడ్ అవుతోంది…",saved:"మీ ఖాతాలో సేవ్ అయింది",saving:"సేవ్ అవుతోంది…",local:"ఈ పరికరంలో మాత్రమే సేవ్ అయింది",fail:"సేవ్ కాలేదు. బ్యాకప్ డౌన్‌లోడ్ చేయండి.",sampleNote:"ఇది కల్పిత పేర్లతో ఉన్న నమూనా పెళ్లి. ఏదైనా మార్చండి, లేదా మీ వివరాలతో కొత్తగా మొదలుపెట్టండి.",startFresh:"కొత్తగా మొదలుపెట్టండి",stGuests:"వస్తున్న అతిథులు",stRun:"ముహూర్తం రోజు కార్యక్రమాలు",stPay:"వెండర్లకు చెల్లించింది",stSeat:"సీట్లు కేటాయించినవి",invited:"{n} మందిని పిలిచాం",pendingN:"{n} మంది ఇంకా చెప్పలేదు",ofDone:"{b}లో {a} పూర్తి",nextUp:"తర్వాత: {e}",allDone:"అన్నీ పూర్తయ్యాయి",balance:"{m} బాకీ ఉంది",seatedOf:"వస్తున్న {n} మందిలో",unseatedN:"{n} మందికి ఇంకా టేబుల్ కావాలి",daysTo:"రోజులు మిగిలాయి",dayToday:"ఈరోజే పెళ్లి",daysAgo:"రోజులైంది పెళ్లై",setDate:"సెట్టింగ్‌లలో తేదీ పెట్టండి",tGuests:"అతిథులు",tDay:"ముహూర్తం రోజు",tVendors:"వెండర్లు & చెల్లింపులు",tSeating:"సీటింగ్",tSetup:"సెట్టింగ్‌లు",name:"పేరు",side:"వైపు",rsvp:"హాజరు",people:"మంది",phone:"ఫోన్",table:"టేబుల్",noTable:"టేబుల్ లేదు",bride:"పెళ్లికూతురు వైపు",groom:"పెళ్లికొడుకు వైపు",both:"ఇద్దరి వైపు",all:"అన్నీ",yes:"వస్తున్నారు",pending:"ఇంకా చెప్పలేదు",no:"రావట్లేదు",addGuest:"అతిథిని జోడించండి",search:"వెతకండి",showing:"{n} చూపిస్తున్నాం · {p} మంది",edit:"మార్చండి",save:"సేవ్ చేయండి",cancel:"రద్దు",delete:"తొలగించండి",editGuest:"అతిథి వివరాలు మార్చండి",noGuests:"ఇంకా అతిథులు లేరు. పైన మొదటి అతిథిని జోడించండి.",noMatch:"ఈ ఫిల్టర్లకు సరిపడే అతిథులు లేరు.",time:"సమయం",event:"కార్యక్రమం",owner:"బాధ్యులు",addEvent:"కార్యక్రమం జోడించండి",done:"అయింది",editEvent:"కార్యక్రమం మార్చండి",noEvents:"ఇంకా కార్యక్రమాలు లేవు. పైన మొదటిది జోడించండి.",vendor:"వెండర్",whatFor:"దేనికి",agreed:"ఒప్పుకున్న మొత్తం",paidSoFar:"ఇప్పటివరకు చెల్లించింది",dueBy:"బాకీ గడువు",addVendor:"వెండర్‌ను జోడించండి",editVendor:"వెండర్ వివరాలు మార్చండి",markPaid:"పూర్తిగా చెల్లించాం",settled:"బాకీ లేదు",paidOf:"{a}లో {p} చెల్లించాం",dueOn:"గడువు {d}",overdue:"{d} నుండి బాకీ ఆలస్యం",totAgreed:"ఒప్పుకున్నది",totPaid:"చెల్లించింది",totBal:"బాకీ",noVendors:"ఇంకా వెండర్లు లేరు. పైన మొదటివారిని జోడించండి.",tableName:"టేబుల్ పేరు",seats:"సీట్లు",addTable:"టేబుల్ జోడించండి",editTable:"టేబుల్ మార్చండి",unTitle:"వస్తున్నారు, కానీ ఇంకా టేబుల్ లేదు",allSeated:"వస్తున్న అందరికీ టేబుల్ ఉంది.",seatAt:"ఎక్కడ కూర్చోబెట్టాలి…",fillOf:"{b}లో {a} సీట్లు",overBy:"{n} ఎక్కువ",noTables:"ఇంకా టేబుల్స్ లేవు. పైన ఒకటి జోడించండి.",nobody:"ఇంకా ఎవరూ లేరు",details:"పెళ్లి వివరాలు",brideName:"పెళ్లికూతురు",groomName:"పెళ్లికొడుకు",date:"తేదీ",muhurtham:"ముహూర్తం సమయం",venue:"వేదిక",currency:"కరెన్సీ గుర్తు",yourData:"మీ డేటా",whereCloud:"మీ Claude ఖాతాలో రహస్యంగా సేవ్ అవుతుంది. మీరు ఈ పేజీ ఏ పరికరంలో తెరిచినా మీకు మాత్రమే కనిపిస్తుంది.",whereLocal:"ఈ బ్రౌజర్‌లో మాత్రమే సేవ్ అవుతుంది. పోకుండా ఉండాలంటే అప్పుడప్పుడు బ్యాకప్ డౌన్‌లోడ్ చేయండి.",dlJson:"బ్యాకప్ డౌన్‌లోడ్ (.json)",dlCsv:"అతిథుల జాబితా డౌన్‌లోడ్ (.csv)",copyBackup:"బ్యాకప్ కాపీ చేయండి",restore:"బ్యాకప్ నుండి తిరిగి తెచ్చుకోండి",loadSample:"నమూనా పెళ్లిని చూపించండి",exitTitle:"పెళ్లి అయిపోయాక",exitText:"ఈ యాప్ ఒక్కసారి వాడటానికే. ముఖ్యమైనవి ఉంచుకుని, మిగతావి తొలగించండి.",exit1:"బ్యాకప్, అతిథుల జాబితా డౌన్‌లోడ్ చేయండి.",exit2:"వాటిని పెళ్లి ఫోటోలతో పాటు దాచుకోండి.",exit3:"ఇక్కడి డేటా మొత్తం తొలగించండి.",deleteAll:"నా డేటా మొత్తం తొలగించండి",confirmWipe:"అన్నీ తొలగించాలా? అతిథులు, కార్యక్రమాలు, వెండర్లు, సీటింగ్ అన్నీ శాశ్వతంగా పోతాయి.",yesDelete:"అవును, అన్నీ తొలగించండి",confirmFresh:"కొత్తగా మొదలుపెట్టాలా? ఇక్కడ ఉన్నదంతా ఖాళీ ప్లానర్‌తో మారిపోతుంది.",confirmSample:"నమూనా పెళ్లిని చూపించాలా? ఇప్పుడు ఉన్నది మారిపోతుంది.",yesReplace:"అవును, మార్చండి",wiped:"డేటా మొత్తం తొలగించాం",copied:"బ్యాకప్ కాపీ అయింది",copyHere:"ఈ బ్యాకప్‌ను కాపీ చేసి భద్రంగా దాచుకోండి.",restored:"బ్యాకప్ తిరిగి వచ్చింది",badFile:"ఈ ఫైల్ ఈ యాప్ బ్యాకప్ కాదు.",detailsSaved:"వివరాలు సేవ్ అయ్యాయి",footer:"ఒక్క సందర్భం కోసం తయారై, తర్వాత విరమించే యాప్.",couplePh:"మీ పేర్లు",guestsN:"{n} అతిథులు"},
+hi:{appTitle:"शादी कमांड सेंटर",loading:"लोड हो रहा है…",saved:"आपके खाते में सेव हुआ",saving:"सेव हो रहा है…",local:"सिर्फ़ इस डिवाइस पर सेव हुआ",fail:"सेव नहीं हुआ। बैकअप डाउनलोड करें।",sampleNote:"यह काल्पनिक नामों वाली नमूना शादी है। कुछ भी बदलें, या अपने ब्योरे के साथ नए सिरे से शुरू करें।",startFresh:"नए सिरे से शुरू करें",stGuests:"आने वाले मेहमान",stRun:"मुहूर्त के दिन का कार्यक्रम",stPay:"वेंडरों को भुगतान",stSeat:"बैठाए गए",invited:"{n} आमंत्रित",pendingN:"{n} का जवाब बाकी",ofDone:"{b} में से {a} पूरे",nextUp:"अगला: {e}",allDone:"सब पूरा हुआ",balance:"{m} बकाया",seatedOf:"आने वाले {n} में से",unseatedN:"{n} को अभी टेबल चाहिए",daysTo:"दिन बाकी",dayToday:"आज शादी है",daysAgo:"दिन हुए शादी को",setDate:"सेटिंग्स में तारीख डालें",tGuests:"मेहमान",tDay:"मुहूर्त का दिन",tVendors:"वेंडर और भुगतान",tSeating:"बैठक व्यवस्था",tSetup:"सेटिंग्स",name:"नाम",side:"पक्ष",rsvp:"आएँगे?",people:"लोग",phone:"फ़ोन",table:"टेबल",noTable:"टेबल नहीं",bride:"दुल्हन पक्ष",groom:"दूल्हा पक्ष",both:"दोनों पक्ष",all:"सभी",yes:"आ रहे हैं",pending:"जवाब बाकी",no:"नहीं आ रहे",addGuest:"मेहमान जोड़ें",search:"खोजें",showing:"{n} दिख रहे हैं · {p} लोग",edit:"बदलें",save:"सेव करें",cancel:"रद्द करें",delete:"हटाएँ",editGuest:"मेहमान का ब्योरा बदलें",noGuests:"अभी कोई मेहमान नहीं। ऊपर पहला मेहमान जोड़ें।",noMatch:"इन फ़िल्टरों से कोई मेहमान नहीं मिला।",time:"समय",event:"कार्यक्रम",owner:"ज़िम्मेदार",addEvent:"कार्यक्रम जोड़ें",done:"हो गया",editEvent:"कार्यक्रम बदलें",noEvents:"अभी कोई कार्यक्रम नहीं। ऊपर पहला जोड़ें।",vendor:"वेंडर",whatFor:"किसलिए",agreed:"तय रकम",paidSoFar:"अब तक दिया",dueBy:"बकाया की तारीख",addVendor:"वेंडर जोड़ें",editVendor:"वेंडर का ब्योरा बदलें",markPaid:"पूरा भुगतान हो गया",settled:"चुकता",paidOf:"{a} में से {p} दिया",dueOn:"देय {d}",overdue:"{d} से बकाया",totAgreed:"तय",totPaid:"दिया",totBal:"बकाया",noVendors:"अभी कोई वेंडर नहीं। ऊपर पहला जोड़ें।",tableName:"टेबल का नाम",seats:"सीटें",addTable:"टेबल जोड़ें",editTable:"टेबल बदलें",unTitle:"आ रहे हैं, पर टेबल तय नहीं",allSeated:"आने वाले सभी को टेबल मिल गई।",seatAt:"कहाँ बैठाएँ…",fillOf:"{b} में से {a} सीटें",overBy:"{n} ज़्यादा",noTables:"अभी कोई टेबल नहीं। ऊपर एक जोड़ें।",nobody:"अभी कोई नहीं",details:"शादी का ब्योरा",brideName:"दुल्हन",groomName:"दूल्हा",date:"तारीख",muhurtham:"मुहूर्त का समय",venue:"स्थल",currency:"मुद्रा चिह्न",yourData:"आपका डेटा",whereCloud:"आपके Claude खाते में निजी रूप से सेव होता है। यह पेज जिस भी डिवाइस पर खोलें, सिर्फ़ आपको दिखेगा।",whereLocal:"सिर्फ़ इस ब्राउज़र में सेव होता है। खोने से बचाने के लिए बीच-बीच में बैकअप डाउनलोड करें।",dlJson:"बैकअप डाउनलोड करें (.json)",dlCsv:"मेहमान सूची डाउनलोड करें (.csv)",copyBackup:"बैकअप कॉपी करें",restore:"बैकअप से वापस लाएँ",loadSample:"नमूना शादी दिखाएँ",exitTitle:"शादी के बाद",exitText:"यह ऐप एक बार के लिए है। ज़रूरी चीज़ें रखें, बाकी हटा दें।",exit1:"बैकअप और मेहमान सूची डाउनलोड करें।",exit2:"इन्हें शादी की तस्वीरों के साथ रखें।",exit3:"यहाँ का सारा डेटा हटाएँ।",deleteAll:"मेरा सारा डेटा हटाएँ",confirmWipe:"सब कुछ हटाएँ? मेहमान, कार्यक्रम, वेंडर और बैठक व्यवस्था हमेशा के लिए चले जाएँगे।",yesDelete:"हाँ, सब हटाएँ",confirmFresh:"नए सिरे से शुरू करें? यहाँ का सब कुछ खाली प्लानर से बदल जाएगा।",confirmSample:"नमूना शादी दिखाएँ? अभी जो है, वह बदल जाएगा।",yesReplace:"हाँ, बदलें",wiped:"सारा डेटा हटा दिया",copied:"बैकअप कॉपी हुआ",copyHere:"यह बैकअप कॉपी करके सुरक्षित जगह रखें।",restored:"बैकअप वापस आ गया",badFile:"यह फ़ाइल इस ऐप का बैकअप नहीं है।",detailsSaved:"ब्योरा सेव हुआ",footer:"एक मौके के लिए बना, फिर विदा।",couplePh:"आपके नाम",guestsN:"{n} मेहमान"}};
+
+const LS="cameo-wedding-v1",LT="cameo-wedding-tab";
+const $=s=>document.querySelector(s);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nid=p=>p+Math.random().toString(36).slice(2,9);
+const blank=()=>({v:1,sample:false,lang:lang,wedding:{bride:"",groom:"",date:"",time:"",venue:"",cur:"₹"},tables:[],guests:[],events:[],vendors:[]});
+const valid=o=>o&&typeof o==="object"&&o.wedding&&Array.isArray(o.guests)&&Array.isArray(o.events)&&Array.isArray(o.vendors)&&Array.isArray(o.tables);
+const str=v=>typeof v==="string"?v.slice(0,300):(v==null?"":String(v).slice(0,300));
+const numv=v=>{const n=Math.round(Number(v));return Number.isFinite(n)&&n>=0?n:0};
+function norm(o){const w=o.wedding||{};return{v:1,sample:!!o.sample,lang:["en","te","hi"].includes(o.lang)?o.lang:"en",
+wedding:{bride:str(w.bride),groom:str(w.groom),date:str(w.date),time:str(w.time),venue:str(w.venue),cur:str(w.cur||"₹").slice(0,4)},
+tables:o.tables.map(x=>({id:str(x.id)||nid("t"),name:str(x.name),cap:Math.max(1,numv(x.cap)||1)})),
+guests:o.guests.map(x=>({id:str(x.id)||nid("g"),name:str(x.name),side:["bride","groom","both"].includes(x.side)?x.side:"both",rsvp:["yes","pending","no"].includes(x.rsvp)?x.rsvp:"pending",count:Math.max(1,numv(x.count)||1),phone:str(x.phone),table:str(x.table)})),
+events:o.events.map(x=>({id:str(x.id)||nid("e"),time:str(x.time),title:str(x.title),owner:str(x.owner),done:!!x.done})),
+vendors:o.vendors.map(x=>({id:str(x.id)||nid("v"),name:str(x.name),cat:str(x.cat),agreed:numv(x.agreed),paid:numv(x.paid),due:str(x.due)}))}}
+
+let S;{const raw=lsGet(LS);try{const o=raw&&JSON.parse(raw);S=valid(o)?norm(o):clone(SAMPLE)}catch(e){S=clone(SAMPLE)}}
+let lang=S.lang||"en",tab=lsGet(LT)||"guests",mode="loading",ref=null,writing=false,again=false,timer=null,dirty=false,dl=null,st="loading";
+const t=(k,v)=>{let s=(T[lang]&&T[lang][k])||T.en[k]||k;if(v)for(const n in v)s=s.split("{"+n+"}").join(v[n]);return s};
+const locale=()=>({en:"en-IN",te:"te-IN",hi:"hi-IN"}[lang]);
+const money=n=>(S.wedding.cur||"")+new Intl.NumberFormat("en-IN").format(Math.round(+n||0));
+const pd=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||""))return null;const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fd=(s,o)=>{const d=pd(s);return d?new Intl.DateTimeFormat(locale(),o||{day:"numeric",month:"short"}).format(d):""};
+const ft=s=>{if(!/^\d{1,2}:\d{2}/.test(s||""))return s||"";const[h,m]=s.split(":").map(Number);return new Intl.DateTimeFormat(locale(),{hour:"numeric",minute:"2-digit"}).format(new Date(2000,0,1,h,m))};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const sideL=s=>t(s),rsvpL=r=>t(r);
+const opts=(list,val)=>list.map(([v,l])=>`<option value="${esc(v)}"${v===val?" selected":""}>${esc(l)}</option>`).join("");
+const sides=()=>[["bride",t("bride")],["groom",t("groom")],["both",t("both")]];
+const rsvps=()=>[["yes",t("yes")],["pending",t("pending")],["no",t("no")]];
+const tabOpts=v=>opts([["",t("noTable")],...S.tables.map(x=>[x.id,x.name])],v);
+const tname=id=>(S.tables.find(x=>x.id===id)||{}).name||"";
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const pct=(a,b)=>b>0?Math.min(100,Math.round(a/b*100)):0;
+
+function setStatus(s){st=s;const el=$("#status");el.className="status"+(s==="saved"?" ok":s==="fail"?" fail":"");el.querySelector("span").textContent=t(s);$("#where").textContent=mode==="cloud"?t("whereCloud"):t("whereLocal")}
+function toast(m){const el=$("#toast");el.textContent=m;el.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("on"),2200)}
+
+function i18n(){document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(el=>{el.textContent=t(el.dataset.i)});document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
+$("#g-side").innerHTML=opts(sides(),$("#g-side").value||"bride");$("#g-rsvp").innerHTML=opts(rsvps(),$("#g-rsvp").value||"pending");
+$("#fside").innerHTML=opts([["all",t("all")],...sides()],$("#fside").value||"all");$("#frsvp").innerHTML=opts([["all",t("all")],...rsvps()],$("#frsvp").value||"all");setStatus(st)}
+
+function hero(){const w=S.wedding;$("#h-names").textContent=(w.bride||w.groom)?[w.bride,w.groom].filter(Boolean).join(" & "):t("couplePh");
+$("#h-date").textContent=fd(w.date,{weekday:"long",day:"numeric",month:"long",year:"numeric"});$("#h-time").innerHTML=w.time?`${esc(t("muhurtham"))} <b>${esc(ft(w.time))}</b>`:"";$("#h-venue").textContent=w.venue;
+const d=pd(w.date);if(!d){$("#h-days").textContent="—";$("#h-dayl").textContent=t("setDate");return}
+const n=Math.round((d-today())/864e5);$("#h-days").textContent=n===0?"0":String(Math.abs(n));$("#h-dayl").textContent=n>0?t("daysTo"):n===0?t("dayToday"):t("daysAgo");
+$("#sample").hidden=!S.sample}
+
+function stats(){const G=S.guests,inv=sum(G,g=>g.count),yes=sum(G.filter(g=>g.rsvp==="yes"),g=>g.count),pen=sum(G.filter(g=>g.rsvp==="pending"),g=>g.count);
+$("#st-g").innerHTML=`${yes} <small>/ ${inv}</small>`;$("#st-gs").textContent=pen?t("pendingN",{n:pen}):t("invited",{n:inv});$("#st-gb").style.width=pct(yes,inv)+"%";
+const E=S.events,dn=E.filter(e=>e.done).length,nx=sorted().find(e=>!e.done);$("#st-r").innerHTML=`${dn} <small>/ ${E.length}</small>`;$("#st-rs").textContent=nx?t("nextUp",{e:ft(nx.time)+" "+nx.title}):(E.length?t("allDone"):"—");$("#st-rb").style.width=pct(dn,E.length)+"%";
+const ag=sum(S.vendors,v=>v.agreed),pd_=sum(S.vendors,v=>Math.min(v.paid,v.agreed));$("#st-p").textContent=money(pd_);$("#st-ps").textContent=t("balance",{m:money(ag-pd_)});$("#st-pb").style.width=pct(pd_,ag)+"%";
+const seated=sum(G.filter(g=>g.rsvp==="yes"&&g.table&&tname(g.table)),g=>g.count);$("#st-s").innerHTML=`${seated} <small>/ ${yes}</small>`;$("#st-ss").textContent=yes-seated>0?t("unseatedN",{n:yes-seated}):t("allSeated");$("#st-sb").style.width=pct(seated,yes)+"%"}
+
+function guests(){const q=$("#q").value.trim().toLowerCase(),fs=$("#fside").value,fr=$("#frsvp").value;
+const L=S.guests.filter(g=>(fs==="all"||g.side===fs)&&(fr==="all"||g.rsvp===fr)&&(!q||(g.name+" "+g.phone).toLowerCase().includes(q)));
+$("#g-cnt").textContent=t("showing",{n:L.length,p:sum(L,g=>g.count)});
+if(!S.guests.length){$("#tb-g").innerHTML=`<tr><td colspan="6"><div class="empty">${esc(t("noGuests"))}</div></td></tr>`;return}
+if(!L.length){$("#tb-g").innerHTML=`<tr><td colspan="6"><div class="empty">${esc(t("noMatch"))}</div></td></tr>`;return}
+$("#tb-g").innerHTML=L.map(g=>`<tr><td data-l="${esc(t("name"))}"><span><b>${esc(g.name)}</b>${g.phone?`<br><span class="sub">${esc(g.phone)}</span>`:""}</span></td><td data-l="${esc(t("side"))}"><span class="tag ${g.side}">${esc(sideL(g.side))}</span></td><td data-l="${esc(t("rsvp"))}"><button class="pill r-${g.rsvp}" data-act="rsvp" data-id="${esc(g.id)}" title="${esc(t("rsvp"))}">${esc(rsvpL(g.rsvp))}</button></td><td class="num" data-l="${esc(t("people"))}">${g.count}</td><td data-l="${esc(t("table"))}">${esc(tname(g.table)||"—")}</td><td><button class="ghost" data-act="eg" data-id="${esc(g.id)}">${esc(t("edit"))}</button></td></tr>`).join("")}
+
+const sorted=()=>[...S.events].sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
+function day(){const E=sorted(),nx=E.find(e=>!e.done);
+$("#l-day").innerHTML=E.length?E.map(e=>`<li class="ev${e.done?" done":""}${e===nx?" next":""}${e.time&&e.time===S.wedding.time?" muh":""}"><div class="tm">${esc(ft(e.time))}</div><div><div class="tt">${esc(e.title)}</div>${e.owner?`<div class="sub">${esc(e.owner)}</div>`:""}</div><label class="chk"><input type="checkbox" data-act="done" data-id="${esc(e.id)}"${e.done?" checked":""}><span>${esc(t("done"))}</span></label><button class="ghost" data-act="ee" data-id="${esc(e.id)}">${esc(t("edit"))}</button></li>`).join(""):`<li><div class="empty">${esc(t("noEvents"))}</div></li>`}
+
+function vendors(){const V=S.vendors,ag=sum(V,v=>v.agreed),pa=sum(V,v=>Math.min(v.paid,v.agreed)),td=today();
+$("#v-tot").innerHTML=`<div><span>${esc(t("totAgreed"))}</span><b>${esc(money(ag))}</b></div><div><span>${esc(t("totPaid"))}</span><b>${esc(money(pa))}</b></div><div><span>${esc(t("totBal"))}</span><b>${esc(money(ag-pa))}</b></div>`;
+if(!V.length){$("#l-v").innerHTML=`<div class="empty">${esc(t("noVendors"))}</div>`;return}
+$("#l-v").innerHTML=[...V].sort((a,b)=>((a.paid>=a.agreed)-(b.paid>=b.agreed))||(a.due||"9").localeCompare(b.due||"9")).map(v=>{const bal=Math.max(0,v.agreed-v.paid),late=bal>0&&pd(v.due)&&pd(v.due)<td;
+return `<div class="vrow"><div><b>${esc(v.name)}</b><div class="sub">${esc(v.cat)}</div></div><div><div class="bar ok"><b style="width:${pct(v.paid,v.agreed)}%"></b></div><div class="amt"><span>${esc(t("paidOf",{p:money(Math.min(v.paid,v.agreed)),a:money(v.agreed)}))}</span>${bal?`<span class="${late?"due-late":""}"><b>${esc(money(bal))}</b> · ${esc(v.due?(late?t("overdue",{d:fd(v.due)}):t("dueOn",{d:fd(v.due)})):t("totBal"))}</span>`:`<span class="settled">${esc(t("settled"))}</span>`}</div></div><div class="acts">${bal?`<button class="ghost" data-act="paid" data-id="${esc(v.id)}">${esc(t("markPaid"))}</button>`:""}<button class="ghost" data-act="ev" data-id="${esc(v.id)}">${esc(t("edit"))}</button></div></div>`}).join("")}
+
+function seating(){const un=S.guests.filter(g=>g.rsvp==="yes"&&!tname(g.table));
+$("#un").innerHTML=`<h3>${esc(t("unTitle"))}</h3>`+(un.length?`<ul>${un.map(g=>`<li><span><b>${esc(g.name)}</b> <span class="sub">· ${g.count}</span></span><select data-act="seat" data-id="${esc(g.id)}" aria-label="${esc(t("seatAt"))}"><option value="">${esc(t("seatAt"))}</option>${S.tables.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></li>`).join("")}</ul>`:`<p>${esc(t("allSeated"))}</p>`);
+$("#tgrid").innerHTML=S.tables.length?S.tables.map(x=>{const at=S.guests.filter(g=>g.table===x.id&&g.rsvp!=="no"),n=sum(at,g=>g.count),over=n-x.cap;
+return `<div class="tcard"><div class="hd"><h3>${esc(x.name)}</h3><span class="fill${over>0?" over":""}">${esc(over>0?t("overBy",{n:over}):t("fillOf",{a:n,b:x.cap}))}</span></div><div class="bar${over>0?"":" ok"}"><b style="width:${pct(n,x.cap)}%"></b></div>${at.length?`<ul>${at.map(g=>`<li>${esc(g.name)} <span class="sub">· ${g.count}${g.rsvp==="pending"?" · "+esc(t("pending")):""}</span></li>`).join("")}</ul>`:`<p class="sub">${esc(t("nobody"))}</p>`}<button class="ghost" data-act="et" data-id="${esc(x.id)}">${esc(t("edit"))}</button></div>`}).join(""):`<div class="empty">${esc(t("noTables"))}</div>`}
+
+function setup(){const w=S.wedding;for(const k of ["bride","groom","date","time","venue","cur"]){const el=$("#s-"+k);if(document.activeElement!==el)el.value=w[k]||""}}
+function tabs(){document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));for(const p of ["guests","day","vendors","seating","setup"])$("#p-"+p).hidden=p!==tab}
+function render(){i18n();hero();stats();guests();day();vendors();seating();setup();tabs()}
+
+function commit(){dirty=true;render();lsSet(LS,JSON.stringify(S));if(mode==="cloud"){setStatus("saving");clearTimeout(timer);timer=setTimeout(flush,700)}else if(mode==="local")setStatus("local")}
+async function flush(){if(!ref)return;if(writing){again=true;return}writing=true;try{await ref.set({state:clone(S),savedAt:Date.now()});setStatus("saved")}catch(e){setStatus("fail")}writing=false;if(again){again=false;flush()}}
+
+/* modal */
+let mOk=null,mDel=null;
+const fld=(n,l,v,ty,ex)=>`<label class="f"><span>${esc(l)}</span><input name="${n}" type="${ty||"text"}" value="${esc(v??"")}"${ex||""}></label>`;
+const sel=(n,l,o)=>`<label class="f"><span>${esc(l)}</span><select name="${n}">${o}</select></label>`;
+function openM(title,body,ok,okL,del,danger){$("#m-title").textContent=title;$("#m-body").innerHTML=body;mOk=ok;mDel=del||null;$("#m-del").hidden=!del;$("#m-ok").textContent=okL||t("save");$("#m-ok").className="btn"+(danger?" danger":"");$("#modal").hidden=false;const f=$("#m-body").querySelector("input,select,textarea");(f||$("#m-ok")).focus()}
+const closeM=()=>{$("#modal").hidden=true;mOk=mDel=null};
+$("#mform").addEventListener("submit",e=>{e.preventDefault();if(mOk&&mOk(new FormData(e.target))===false)return;closeM()});
+$("#m-cancel").addEventListener("click",closeM);
+$("#m-del").addEventListener("click",()=>{if(mDel)mDel();closeM()});
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeM()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#modal").hidden)closeM()});
+const confirmM=(msg,okL,fn)=>openM(msg,"",()=>{fn()},okL,null,true);
+
+/* add forms */
+$("#f-guest").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target),name=str(f.get("name")).trim();if(!name)return;
+S.guests.unshift({id:nid("g"),name,side:f.get("side"),rsvp:f.get("rsvp"),count:Math.max(1,numv(f.get("count"))||1),phone:str(f.get("phone")).trim(),table:""});e.target.reset();commit();$("#g-name").focus()});
+$("#f-ev").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);S.events.push({id:nid("e"),time:str(f.get("time")),title:str(f.get("title")).trim(),owner:str(f.get("owner")).trim(),done:false});e.target.reset();commit()});
+$("#f-v").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);S.vendors.push({id:nid("v"),name:str(f.get("name")).trim(),cat:str(f.get("cat")).trim(),agreed:numv(f.get("agreed")),paid:numv(f.get("paid")),due:str(f.get("due"))});e.target.reset();commit()});
+$("#f-t").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);S.tables.push({id:nid("t"),name:str(f.get("name")).trim(),cap:Math.max(1,numv(f.get("cap"))||1)});e.target.reset();$("#t-cap").value=10;commit()});
+$("#f-set").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);for(const k of ["bride","groom","date","time","venue"])S.wedding[k]=str(f.get(k)).trim();S.wedding.cur=str(f.get("cur")).trim().slice(0,4);S.sample=false;commit();toast(t("detailsSaved"))});
+["#q","#fside","#frsvp"].forEach(s=>$(s).addEventListener("input",guests));
+
+/* row actions */
+const find=(a,id)=>a.find(x=>x.id===id);
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-act],[data-tab],[data-lang]");if(!b||b.tagName==="SELECT"||(b.tagName==="INPUT"&&b.type!=="checkbox"))return;
+if(b.dataset.tab){tab=b.dataset.tab;lsSet(LT,tab);tabs();return}
+if(b.dataset.lang){lang=b.dataset.lang;S.lang=lang;commit();return}
+const a=b.dataset.act,id=b.dataset.id;
+if(a==="rsvp"){const g=find(S.guests,id);g.rsvp={pending:"yes",yes:"no",no:"pending"}[g.rsvp];commit()}
+else if(a==="done"){const ev=find(S.events,id);ev.done=b.checked;commit()}
+else if(a==="paid"){const v=find(S.vendors,id);v.paid=v.agreed;commit()}
+else if(a==="eg"){const g=find(S.guests,id);openM(t("editGuest"),`<div class="grid">${fld("name",t("name"),g.name,"text"," required")}${sel("side",t("side"),opts(sides(),g.side))}${sel("rsvp",t("rsvp"),opts(rsvps(),g.rsvp))}${fld("count",t("people"),g.count,"number",' min="1"')}${fld("phone",t("phone"),g.phone)}${sel("table",t("table"),tabOpts(g.table))}</div>`,f=>{g.name=str(f.get("name")).trim()||g.name;g.side=f.get("side");g.rsvp=f.get("rsvp");g.count=Math.max(1,numv(f.get("count"))||1);g.phone=str(f.get("phone")).trim();g.table=str(f.get("table"));commit()},null,()=>{S.guests=S.guests.filter(x=>x.id!==id);commit()})}
+else if(a==="ee"){const ev=find(S.events,id);openM(t("editEvent"),`<div class="grid">${fld("time",t("time"),ev.time,"time")}${fld("title",t("event"),ev.title,"text"," required")}${fld("owner",t("owner"),ev.owner)}</div>`,f=>{ev.time=str(f.get("time"));ev.title=str(f.get("title")).trim()||ev.title;ev.owner=str(f.get("owner")).trim();commit()},null,()=>{S.events=S.events.filter(x=>x.id!==id);commit()})}
+else if(a==="ev"){const v=find(S.vendors,id);openM(t("editVendor"),`<div class="grid">${fld("name",t("vendor"),v.name,"text"," required")}${fld("cat",t("whatFor"),v.cat)}${fld("agreed",t("agreed"),v.agreed,"number",' min="0"')}${fld("paid",t("paidSoFar"),v.paid,"number",' min="0"')}${fld("due",t("dueBy"),v.due,"date")}</div>`,f=>{v.name=str(f.get("name")).trim()||v.name;v.cat=str(f.get("cat")).trim();v.agreed=numv(f.get("agreed"));v.paid=numv(f.get("paid"));v.due=str(f.get("due"));commit()},null,()=>{S.vendors=S.vendors.filter(x=>x.id!==id);commit()})}
+else if(a==="et"){const x=find(S.tables,id);openM(t("editTable"),`<div class="grid">${fld("name",t("tableName"),x.name,"text"," required")}${fld("cap",t("seats"),x.cap,"number",' min="1"')}</div>`,f=>{x.name=str(f.get("name")).trim()||x.name;x.cap=Math.max(1,numv(f.get("cap"))||1);commit()},null,()=>{S.tables=S.tables.filter(y=>y.id!==id);S.guests.forEach(g=>{if(g.table===id)g.table=""});commit()})}
+else if(a==="fresh")confirmM(t("confirmFresh"),t("yesReplace"),()=>{S=blank();commit();tab="setup";tabs()});
+else if(a==="sample")confirmM(t("confirmSample"),t("yesReplace"),()=>{S=clone(SAMPLE);S.lang=lang;commit()});
+else if(a==="wipe")confirmM(t("confirmWipe"),t("yesDelete"),async()=>{S=blank();lsDel(LS);render();if(ref){clearTimeout(timer);try{await ref.delete();setStatus("saved")}catch(err){setStatus("fail")}}toast(t("wiped"))});
+else if(a==="copy"){const txt=JSON.stringify(S,null,1);try{await navigator.clipboard.writeText(txt);toast(t("copied"))}catch(err){openM(t("copyBackup"),`<p>${esc(t("copyHere"))}</p><textarea readonly>${esc(txt)}</textarea>`,()=>{},t("cancel"));const ta=$("#m-body textarea");ta.focus();ta.select()}}
+else if(a==="dl-json"&&dl){try{await dl.save({filename:"wedding-backup.json",data:JSON.stringify(S,null,1)})}catch(err){}}
+else if(a==="dl-csv"&&dl){const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"',rows=[["Name","Side","RSVP","People","Phone","Table"],...S.guests.map(g=>[g.name,g.side,g.rsvp,g.count,g.phone,tname(g.table)])];try{await dl.save({filename:"guest-list.csv",data:"﻿"+rows.map(r=>r.map(q).join(",")).join("\r\n")})}catch(err){}}
+});
+document.addEventListener("change",e=>{const s=e.target;if(s.matches('select[data-act="seat"]')&&s.value){const g=find(S.guests,s.dataset.id);if(g){g.table=s.value;commit()}}});
+$("#imp").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;try{let o=JSON.parse(await f.text());if(o&&o.state)o=o.state;if(!valid(o))throw 0;S=norm(o);lang=S.lang;commit();toast(t("restored"))}catch(err){toast(t("badFile"))}});
+
+render();
+
+/* storage: private per-person doc in the artifact's db, else this browser */
+(async()=>{const cl=window.claude;if(!cl||!cl.use){mode="local";setStatus("local");return}
+const guard=setTimeout(()=>{if(mode==="loading"){mode="local";setStatus("local")}},10000);
+cl.use("downloads").then(d=>{dl=d;$("#dl-row").hidden=!d}).catch(()=>{});
+try{const[u,db]=await Promise.all([cl.use("user"),cl.use("db")]);const id=u?await u.id():null;
+if(!db||!id){clearTimeout(guard);mode="local";setStatus("local");return}
+ref=db.doc("data/users/"+id+"/wedding");const snap=await ref.get();clearTimeout(guard);
+const b=snap.exists?snap.data():null;
+if(b&&valid(b.state)&&!dirty){S=norm(b.state);lang=S.lang;lsSet(LS,JSON.stringify(S))}
+mode="cloud";setStatus("saved");render();if(dirty||(!b&&!S.sample))flush()}
+catch(e){clearTimeout(guard);if(!ref){mode="local";setStatus("local")}else{mode="cloud";setStatus("fail")}}})();
+}
+</script>
+</body>
+</html>

@@ -22,7 +22,7 @@ Ideas are free. Recipes are here. A Cameo that draws real interest may graduate 
 
 | # | Cameo | Moment | Lifespan | Status |
 | --- | --- | --- | --- | --- |
-| 01 | Wedding command centre | Wedding season | ~90 days | Arriving 1 Jan 2027 |
+| 01 | [Wedding command centre](recipes/01-wedding-command-centre/) | Wedding season | ~90 days | Recipe ready, demo 1 Jan 2027 |
 | 02 | Sankranti homecoming planner | Sankranti | ~1 week | Arriving 1 Jan 2027 |
 | 03 | 21-day resolution app | New Year | 21 days | Arriving 1 Jan 2027 |
 | 04 | Exam crash-prep | Board exams | ~6 weeks | Planned |
